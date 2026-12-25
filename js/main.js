@@ -1,5 +1,5 @@
 /**
- * RAAZ landing page: 16-second preview, sticky CTA, checkout sheet, ad tracking.
+ * RAAZ landing page: audio preview, sticky CTA, checkout sheet, ad tracking.
  */
 const CONFIG = window.RAAZ_CONFIG;
 const STORY = window.RAAZ_STORY;
