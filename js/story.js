@@ -10,13 +10,13 @@
     padosan: {
       id: 'padosan-ka-raaz',
       headline: 'Padosan ne madad maangi, <em>ya jaal bichhaya?</em>',
-      hook: 'Raat 2 baje kaanch tootne ki aawaaz aayi. Sameer ne darwaza khola, aur wahi uski galti thi.',
+      hook: 'Raat 2 baje kaanch tootne ki aawaaz aayi. Sameer ne darwaza khola, aur wo raat uski zindagi badal gayi.',
       alt: 'Saree mein ek aurat apne flat ke darwaze ke bahar, ghabrai hui'
     },
     kamra: {
       id: 'band-kamre-ka-kissa',
       headline: 'Band kamra, do ajnabee, <em>aur ek jhooth.</em>',
-      hook: 'Toofan mein raasta band hai. Khel sach bolne ka hai, aur briefcase mein ek loaded revolver.',
+      hook: 'Toofan mein raasta band hai. Khel sach bolne ka hai, aur briefcase mein ek bhari hui revolver.',
       alt: 'Barish ki raat, ek aadmi aur ek aurat gambhir baat karte hue'
     }
   };
