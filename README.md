@@ -16,7 +16,7 @@ Design rule: the subscribe button is the only solid crimson element and the only
 
 ## Connecting payments (`js/config.js`)
 
-Set `checkoutEndpoint`. Checkout sends `POST { phone, story, source, consent: { text, acceptedAt } }` and expects `{ redirectUrl }`, the gateway page (`https:` or `upi:`) that authorises the mandate. Store the consent record on the server. While it is empty, the form says payments are not live, sends nothing and saves nothing.
+Set `checkoutEndpoint`. The visitor types a mobile number and taps a UPI app; that tap sends `POST { phone, upiApp, returnUrl, story, source, consent: { text, acceptedAt } }` and expects `{ redirectUrl }`, the gateway page or UPI link (`https:` or `upi:`) that authorises the mandate. `upiApp` is `phonepe`, `gpay`, `paytm` or `other`. After payment, sign the visitor in on the portal and send them to `returnUrl`. Store the consent record on the server. While it is empty, the form says payments are not live, sends nothing and saves nothing.
 
 ## Meta Pixel (`js/config.js`)
 

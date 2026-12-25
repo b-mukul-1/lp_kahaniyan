@@ -15,8 +15,8 @@
     },
     kamra: {
       id: 'band-kamre-ka-kissa',
-      headline: 'Band kamra, do ajnabee, <em>aur ek jhooth.</em>',
-      hook: 'Toofan mein raasta band hai. Khel sach bolne ka hai, aur briefcase mein ek bhari hui revolver.',
+      headline: 'Ek kamra, ek kambal, <em>do ajnabee.</em>',
+      hook: 'Toofani raat. Uska haath mere gaal ke paas aakar ruk gaya. Aur tabhi mombatti bujh gayi.',
       alt: 'Barish ki raat, ek aadmi aur ek aurat gambhir baat karte hue'
     }
   };

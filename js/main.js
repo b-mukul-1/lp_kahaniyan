@@ -70,14 +70,12 @@ new IntersectionObserver(([entry]) => {
 const sheet = $('checkout');
 const form = $('checkoutForm');
 const phone = $('phone');
-const consent = $('consent');
 const error = $('formError');
-const submit = $('submitBtn');
-const SUBMIT_LABEL = paymentsLive ? 'Subscribe karein, aaj ₹1' : 'Aage badhein';
+const upiButtons = form.querySelectorAll('[name=upiApp]');
+const portalStory = `${CONFIG.portalUrl}#play/${STORY.id}`;
 
 $('pendingNotice').hidden = paymentsLive;
-submit.textContent = SUBMIT_LABEL;
-$('resultLink').href = `${CONFIG.portalUrl}#story/${STORY.id}`;
+$('resultLink').href = portalStory;
 
 document.querySelectorAll('[data-subscribe]').forEach((btn) => btn.addEventListener('click', () => {
   if (audio) audio.pause();
@@ -93,8 +91,16 @@ phone.addEventListener('input', () => {
   if (digits.length > 10) digits = digits.replace(/^(91|0)/, '');
   phone.value = digits.slice(0, 10);
   error.hidden = true;
+  if (phone.value.length === 10) phone.blur(); // closes the keyboard, so the UPI apps are in view
 });
-consent.addEventListener('change', () => { error.hidden = true; });
+
+/** Locks the app buttons while the payment page opens. */
+function setBusy(button) {
+  upiButtons.forEach((b) => {
+    b.disabled = Boolean(button);
+    b.classList.toggle('busy', b === button);
+  });
+}
 
 function showError(message, field) {
   error.textContent = message;
@@ -105,7 +111,6 @@ function showError(message, field) {
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!/^[6-9]\d{9}$/.test(phone.value)) return showError('Sahi 10-digit mobile number daalein.', phone);
-  if (!consent.checked) return showError('Aage badhne ke liye upar wala box tick karein.', consent);
 
   if (!paymentsLive) {
     form.hidden = true;
@@ -114,14 +119,17 @@ form.addEventListener('submit', async (e) => {
     return;
   }
 
-  submit.disabled = true;
-  submit.textContent = 'Payment page khul raha hai...';
+  // Enter on the keyboard has no app: the first button is the default submitter
+  const chosen = e.submitter || upiButtons[0];
+  setBusy(chosen);
   try {
     const res = await fetch(CONFIG.checkoutEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         phone: phone.value,
+        upiApp: chosen.value,
+        returnUrl: portalStory,
         story: STORY.id,
         source: adSource(),
         consent: { text: $('consentText').textContent.trim(), acceptedAt: new Date().toISOString() }
@@ -134,17 +142,14 @@ form.addEventListener('submit', async (e) => {
     window.location.assign(redirectUrl);
   } catch (err) {
     console.error('[RAAZ] checkout', err);
-    submit.disabled = false;
-    submit.textContent = SUBMIT_LABEL;
+    setBusy(null);
     showError('Payment page nahi khula. Aapse koi paisa nahi liya gaya, dobara try karein.');
   }
 });
 
-// Coming back from the payment app restores the page with a disabled button
+// Coming back from the payment app restores the page with the buttons locked
 window.addEventListener('pageshow', (e) => {
-  if (!e.persisted) return;
-  submit.disabled = false;
-  submit.textContent = SUBMIT_LABEL;
+  if (e.persisted) setBusy(null);
 });
 
 function adSource() {

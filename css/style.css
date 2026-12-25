@@ -221,9 +221,42 @@ footer p + p { margin-top: 8px; }
   letter-spacing: 0.04em;
 }
 .phone input::placeholder { color: #a08e94; letter-spacing: 0; }
-.consent { display: flex; gap: 12px; margin: 16px 0; font-size: 0.88rem; line-height: 1.45; color: var(--soft); cursor: pointer; }
-.consent input { flex: none; width: 24px; height: 24px; accent-color: var(--crimson); }
-.error { margin-bottom: 12px; color: #ffb4b4; font-size: 0.92rem; }
+.field-label b, .upi legend b {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--lamp);
+  color: var(--night);
+  font-size: 0.85rem;
+}
+.upi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; border: 0; }
+.upi legend { margin-bottom: 8px; font-weight: 600; }
+.upi button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  text-align: left;
+  line-height: 1.15;
+  min-height: 56px;
+  border: 2px solid #6d565e;
+  border-radius: 14px;
+  background: var(--night);
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+.app-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #fff; }
+.app-icon svg { width: 28px; height: 28px; }
+.upi button:active, .upi .busy { border-color: var(--crimson); background: var(--crimson); }
+.upi button:disabled { cursor: wait; }
+.upi button:disabled:not(.busy) { opacity: 0.45; }
+.consent { margin-top: 14px; font-size: 0.84rem; line-height: 1.45; color: var(--soft); }
+.error { margin-top: 10px; color: #ffb4b4; font-size: 0.92rem; }
 .result p { margin: 10px 0 20px; color: var(--soft); }
 
 /* --------------------------------------------------------------- desktop */
