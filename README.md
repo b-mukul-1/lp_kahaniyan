@@ -23,3 +23,5 @@ Set `checkoutEndpoint`. Checkout sends `POST { phone, story, source, consent: { 
 Set `metaPixelId`. The page sends `PageView`, `PreviewPlayed`, `PreviewCompleted`, `InitiateCheckout` and `AddPaymentInfo`. Report the paid subscription from the backend (Conversions API) after the gateway confirms it.
 
 Policy pages, `js/age-gate.js` and `css/age-gate.css` are identical in both repos. Change both together.
+
+When you change a CSS or JS file, raise the `?v=` number in `index.html`. Browsers keep these files for 4 hours.
