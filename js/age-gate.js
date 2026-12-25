@@ -1,5 +1,8 @@
 /**
  * 18+ self-declaration shown before any 'A'-rated content.
+ * By default the gate covers the page on load. With data-mode="on-demand" on the
+ * script tag it appears only when RaazAgeGate.require() is called, e.g. before
+ * the landing page plays a preview.
  * Policy pages do not load this file, so they always stay readable.
  * The answer is kept only in this browser and is asked again after 30 days.
  */
@@ -17,16 +20,28 @@
     }
   };
 
+  const onDemand = document.currentScript.dataset.mode === 'on-demand';
   let resolveReady;
-  window.RaazAgeGate = { ready: new Promise((r) => { resolveReady = r; }) };
+  let isOpen = false;
+  const ready = new Promise((r) => { resolveReady = r; });
+  window.RaazAgeGate = {
+    ready,
+    /** Shows the gate if needed; resolves once the visitor confirms 18+. */
+    require() {
+      if (isConfirmed()) resolveReady();
+      else if (!isOpen) show();
+      return ready;
+    }
+  };
 
   if (isConfirmed()) {
     resolveReady();
     return;
   }
-  root.classList.add('age-locked');
 
-  const show = () => {
+  function show() {
+    isOpen = true;
+    root.classList.add('age-locked');
     const gate = document.createElement('div');
     gate.className = 'age-gate';
     gate.setAttribute('role', 'dialog');
@@ -63,8 +78,10 @@
         <p>Aap 18 saal ke hone ke baad wapas aa sakte hain. Aap yeh tab band kar sakte hain.</p>`;
       gate.querySelector('h2').focus();
     });
-  };
+  }
 
+  if (onDemand) return;
+  root.classList.add('age-locked');
   if (document.body) show();
   else document.addEventListener('DOMContentLoaded', show);
 })();
