@@ -27,26 +27,26 @@ class HeroImageSlider {
     this.slideData = [
       {
         title: 'Bhabhi Ne Aakhir Aisa Kya Kiya?',
-        status: '#1 TONIGHT • 18+ EXCLUSIVE',
+        status: 'LATE NIGHT DRAMA • A 18+',
         headlinePrefix: 'Bhabhi Ne Aakhir ',
         headlineAccent: 'Aisa Kya Kiya?',
-        hook: 'Aadhi raat 1:30 baje band kamre mein wo aisi baat keh gayi jo kisi ko pata nahi chalni chahiye thi...',
+        hook: 'Raat 1:30 baje, barish mein, wo ek purani diary lekar darwaze par khadi thi. Usme chhupa sach poora ghar bikher sakta tha.',
         cover: 'assets/images/hero-slide-1.webp'
       },
       {
-        title: 'Padosan Ka Raaz (Flat 302)',
-        status: 'MOST LISTENED • 18+ THRILLER',
-        headlinePrefix: 'Flat 302 Ki Padosan — ',
+        title: 'Padosan Ka Raaz',
+        status: 'THRILLER • A 18+',
+        headlinePrefix: 'Flat 402 Ki Padosan — ',
         headlineAccent: 'Raat 2 Baje Ka Raaz',
-        hook: 'Darwaza aadha khula tha... aur us raat ke baad kuch bhi pehle jaisa nahi raha.',
+        hook: 'Kaanch tootne ki aawaaz, ek dabi hui cheekh... aur us raat ke baad kuch bhi pehle jaisa nahi raha.',
         cover: 'assets/images/hero-slide-2.webp'
       },
       {
         title: 'Band Kamre Ka Kissa',
-        status: 'LATE NIGHT SPECIAL • 18+',
+        status: 'SUSPENSE • A 18+',
         headlinePrefix: 'Band Kamre Ka Kissa — ',
         headlineAccent: 'Barish Ki Wo Raat',
-        hook: 'Bijli gul, barish ka shor... aur ek aisi shart jo dil ki dhadkan badha de.',
+        hook: 'Bijli gul, toofan ka shor, do ajnabee... aur sach bolne ka ek khatarnaak khel.',
         cover: 'assets/images/hero-slide-3.webp'
       }
     ];

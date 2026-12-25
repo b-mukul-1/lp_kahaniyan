@@ -1,0 +1,25 @@
+/* 18+ gate (shared by the portal and the landing page) */
+.age-locked body { overflow: hidden; }
+.age-locked body > *:not(.age-gate) { filter: blur(22px); pointer-events: none; user-select: none; }
+.age-gate {
+  position: fixed; inset: 0; z-index: 5000;
+  display: grid; place-items: center; padding: 20px;
+  background: rgba(6, 6, 8, 0.86); overflow-y: auto;
+}
+.age-gate-card {
+  width: 100%; max-width: 400px; padding: 28px 22px;
+  background: #0f0f15; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 20px;
+  text-align: center; color: #cbd5e1; font-size: 0.9rem; line-height: 1.55;
+}
+.age-gate-rating {
+  display: inline-block; padding: 6px 14px; margin-bottom: 14px;
+  border: 2px solid #e11d48; border-radius: 10px;
+  color: #fff; font-weight: 800; font-size: 1.05rem; letter-spacing: 0.5px;
+}
+.age-gate h2 { color: #fff; font-family: 'Outfit', sans-serif; font-size: 1.35rem; line-height: 1.25; margin-bottom: 10px; outline: none; }
+.age-gate button { width: 100%; min-height: 48px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
+.age-gate-yes { margin-top: 18px; background: #e11d48; color: #fff; border: 0; }
+.age-gate-no { margin-top: 10px; background: transparent; color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.28); }
+.age-gate button:focus-visible, .age-gate a:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+.age-gate-links { margin-top: 16px; font-size: 0.78rem; color: #94a3b8; }
+.age-gate-links a { color: #fbbf24; text-decoration: underline; }

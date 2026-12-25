@@ -1,7 +1,7 @@
 /**
  * RAAZ LATE NIGHT AUDIO - UNIFIED AUDIO TEASER ENGINE
  * Plays the 16-second teaser clip with reactive mini-waveform,
- * synced Hinglish whisper subtitles, and automatic cliffhanger checkout handoff.
+ * synced Hinglish whisper subtitles, then points to the CTA. It never opens checkout by itself.
  */
 
 class AudioTeaserPlayer {
@@ -32,8 +32,8 @@ class AudioTeaserPlayer {
   }
 
   initAudioElement() {
-    const primarySrc = encodeURI('assets/audio/ऐसी-ऐसी कहानियाँ.mp3');
-    const fallbackSrc = 'assets/audio/aisi-aisi-kahaniyan.mp3';
+    const primarySrc = 'assets/audio/aisi-aisi-kahaniyan.mp3';
+    const fallbackSrc = encodeURI('assets/audio/ऐसी-ऐसी कहानियाँ.mp3');
 
     this.audio = new Audio();
     this.audio.preload = 'metadata';
@@ -246,11 +246,9 @@ class AudioTeaserPlayer {
       this.progressOverlay.style.width = '100%';
     }
     if (this.captionEl) {
-      this.captionEl.innerHTML = `<span style="color:#fbbf24; font-weight:800;">🔒 Preview Locked:</span> <em>₹1 Trial mein poori kahani suniye...</em>`;
+      this.captionEl.innerHTML = `<span style="color:#fbbf24; font-weight:800;">Preview khatam.</span> <em>Poori kahani ke liye play dabayein.</em>`;
       this.captionEl.style.opacity = '1';
     }
-
-    this.openLockedCheckout();
   }
 
   openLockedCheckout() {

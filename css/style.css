@@ -635,8 +635,8 @@ body.discreet-active .story-thumb-img {
 }
 
 .cta-legal-disclosure {
-  font-size: 0.67rem;
-  color: #94a3b8;
+  font-size: 0.8rem;
+  color: #cbd5e1;
   text-align: center;
   line-height: 1.35;
 }
@@ -1444,19 +1444,6 @@ body.discreet-active .story-thumb-img {
   gap: 0.9rem;
 }
 
-.success-icon-badge {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: rgba(74, 222, 128, 0.15);
-  border: 2px solid var(--green-400);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--green-400);
-  font-size: 1.65rem;
-}
-
 .success-headline {
   font-family: var(--font-display);
   font-size: 1.2rem;
@@ -1470,24 +1457,6 @@ body.discreet-active .story-thumb-img {
   color: #cbd5e1;
 }
 
-.sim-gateway-box {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  padding: 0.75rem;
-  width: 100%;
-  text-align: left;
-  font-size: 0.74rem;
-  color: #cbd5e1;
-  line-height: 1.5;
-}
-
-.sim-gateway-title {
-  color: var(--green-400);
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-
 .btn-demo-finish {
   width: 100%;
   background: linear-gradient(135deg, #e11d48, #be123c);
@@ -1499,4 +1468,29 @@ body.discreet-active .story-thumb-img {
   font-weight: 800;
   text-decoration: none;
   text-align: center;
+}
+
+.payments-pending {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.08);
+  color: #f1f5f9;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+[hidden] { display: none !important; }
+.mandate-checkbox-row a { color: var(--gold-400); text-decoration: underline; }
+.success-headline { outline: none; }
+.sticky-legal-line, .plan-renewal-sub { font-size: 0.8rem; color: #cbd5e1; }
+.sticky-cta-bar:not(.visible), .checkout-modal-backdrop:not(.active) { visibility: hidden; }
+
+:where(button, a, input, [tabindex]):focus-visible {
+  outline: 3px solid var(--gold-400);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

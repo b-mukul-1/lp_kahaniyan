@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 2. Story Cards (Click + Keyboard) Sync Slide & Open Checkout
   document.querySelectorAll('.story-card-compact').forEach(card => {
     const activateCard = () => {
-      const storyTitle = card.getAttribute('data-story-title') || 'All 23+ VIP Stories';
+      const storyTitle = card.getAttribute('data-story-title') || 'All 23 stories';
       const slideIndex = card.getAttribute('data-slide-index');
       if (window.heroSlider && slideIndex !== null) {
         window.heroSlider.goToSlide(parseInt(slideIndex, 10));
