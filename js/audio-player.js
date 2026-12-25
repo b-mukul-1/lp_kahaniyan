@@ -1,9 +1,7 @@
 /**
- * RAAZ LATE NIGHT OTT - AUTHENTIC AUDIO TEASER ENGINE
- * Plays the official teaser audio 'ऐसी-ऐसी कहानियाँ.mp3',
- * with dual-bound floating hero play button, teaser widget play button,
- * reactive waveform visualizer, synchronized Hinglish dialogue subtitles,
- * and seamless audio context integration.
+ * RAAZ LATE NIGHT AUDIO - UNIFIED AUDIO TEASER ENGINE
+ * Plays the 16-second teaser clip with reactive mini-waveform,
+ * synced Hinglish whisper subtitles, and automatic cliffhanger checkout handoff.
  */
 
 class AudioTeaserPlayer {
@@ -12,19 +10,19 @@ class AudioTeaserPlayer {
     this.audioCtx = null;
     this.sourceNode = null;
     this.analyser = null;
+    this.hasTriedFallback = false;
     this.isPlaying = false;
     this.isLocked = false;
-    this.lockAt = 16.0; // Preview locks strictly at 16 seconds
+    this.lockAt = 16.0;
     this.currentTime = 0;
-    this.duration = 18.84; // Official audio duration
+    this.duration = 18.84;
     this.animFrameId = null;
 
-    // Subtitle script for dramatic Hindi romantic suspense teaser (locked at 16s)
     this.subtitles = [
       { start: 0, end: 4, text: "🌙 'Aadhi raat ke 1:30 baje... jab poori building so chuki thi...'" },
-      { start: 4, end: 8, text: "🚪 'Darwaze par achanak 3 dheemi dastak hui... maine pucha kaun hai?'" },
-      { start: 8, end: 12.5, text: "🥀 'Samne Bhabhi khadi thi... bheegi palkein aur haath mein ek purani diary...'" },
-      { start: 12.5, end: 16, text: "✨ 'Unhone dheere se kaha: Kisi ko mat batana ki main yahan aayi thi...'" }
+      { start: 4, end: 8, text: "🚪 'Darwaze par achanak 3 dheemi dastak hui...'" },
+      { start: 8, end: 12.5, text: "🥀 'Samne Bhabhi khadi thi... haath mein ek purani diary...'" },
+      { start: 12.5, end: 16, text: "✨ 'Unhone kaha: Kisi ko mat batana ki main yahan aayi thi...'" }
     ];
 
     this.initAudioElement();
@@ -34,7 +32,6 @@ class AudioTeaserPlayer {
   }
 
   initAudioElement() {
-    // Primary path with encoded Hindi characters, and ASCII fallback
     const primarySrc = encodeURI('assets/audio/ऐसी-ऐसी कहानियाँ.mp3');
     const fallbackSrc = 'assets/audio/aisi-aisi-kahaniyan.mp3';
 
@@ -42,10 +39,9 @@ class AudioTeaserPlayer {
     this.audio.preload = 'metadata';
     this.audio.src = primarySrc;
 
-    // Fallback if primary fails
     this.audio.addEventListener('error', () => {
-      if (this.audio.src !== fallbackSrc) {
-        console.warn('Primary audio failed to load, falling back to ASCII path:', fallbackSrc);
+      if (!this.hasTriedFallback) {
+        this.hasTriedFallback = true;
         this.audio.src = fallbackSrc;
         this.audio.load();
       }
@@ -54,11 +50,6 @@ class AudioTeaserPlayer {
     this.audio.addEventListener('loadedmetadata', () => {
       if (this.audio.duration && !isNaN(this.audio.duration)) {
         this.duration = this.audio.duration;
-        if (this.timeTotalEl) {
-          const m = Math.floor(this.duration / 60);
-          const s = Math.floor(this.duration % 60);
-          this.timeTotalEl.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
-        }
       }
     });
 
@@ -73,83 +64,58 @@ class AudioTeaserPlayer {
     });
 
     this.audio.addEventListener('ended', () => {
-      this.handlePlaybackEnded();
+      this.handlePreviewLock();
     });
   }
 
   initElements() {
-    // Teaser Widget Elements
-    this.playBtnTeaser = document.getElementById('btnPlayTeaser');
+    this.playBtn = document.getElementById('btnPlayTeaser');
+    this.playIcon = document.getElementById('teaserPlayIcon');
     this.canvas = document.getElementById('waveformCanvas');
     this.canvasCtx = this.canvas ? this.canvas.getContext('2d') : null;
     this.timeCurrentEl = document.getElementById('teaserTimeCurrent');
-    this.timeTotalEl = document.getElementById('teaserTimeTotal');
     this.captionEl = document.getElementById('teaserCaptionText');
     this.progressOverlay = document.getElementById('progressSeekOverlay');
-    this.teaserCoverArt = document.getElementById('teaserCoverArt');
+    this.seekContainer = document.getElementById('waveformSeekContainer');
 
-    // Floating Hero Image Play Pill Elements
-    this.heroPlayPill = document.getElementById('heroImagePlayPill');
-    this.heroPlayThumbImg = document.getElementById('heroPlayThumbImg');
-    this.heroPlayIcon = document.getElementById('heroPlayIcon');
-    this.heroPlayActionText = document.getElementById('heroPlayActionText');
-    this.pillSoundwaveBars = document.getElementById('pillSoundwaveBars');
+    this.resizeCanvas();
+  }
 
-    if (this.canvas) {
-      const rect = this.canvas.getBoundingClientRect();
-      this.canvas.width = (rect.width || 280) * 2;
-      this.canvas.height = (rect.height || 28) * 2;
-    }
+  resizeCanvas() {
+    if (!this.canvas) return;
+    const rect = this.canvas.getBoundingClientRect();
+    this.canvas.width = Math.max(rect.width || 240, 120) * 2;
+    this.canvas.height = Math.max(rect.height || 18, 14) * 2;
   }
 
   bindEvents() {
-    // Teaser Widget Button
-    if (this.playBtnTeaser) {
-      this.playBtnTeaser.addEventListener('click', (e) => {
+    if (this.playBtn) {
+      this.playBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.togglePlay();
       });
     }
 
-    // Hero Floating Play Pill
-    if (this.heroPlayPill) {
-      this.heroPlayPill.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.togglePlay();
-      });
-
-      this.heroPlayPill.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          this.togglePlay();
+    if (this.seekContainer) {
+      this.seekContainer.addEventListener('click', (e) => {
+        if (this.isLocked) {
+          this.openLockedCheckout();
+          return;
+        }
+        const rect = this.seekContainer.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        if (this.audio) {
+          this.audio.currentTime = Math.min(pct * this.lockAt, this.lockAt - 0.5);
         }
       });
     }
 
-    // Canvas resize
     window.addEventListener('resize', () => {
-      if (this.canvas) {
-        const rect = this.canvas.getBoundingClientRect();
-        this.canvas.width = (rect.width || 280) * 2;
-        this.canvas.height = (rect.height || 28) * 2;
-        if (!this.isPlaying) {
-          this.drawIdleWaveform();
-        }
+      this.resizeCanvas();
+      if (!this.isPlaying) {
+        this.drawIdleWaveform();
       }
     });
-
-    // Seeker progress click to jump
-    const canvasContainer = document.querySelector('.waveform-canvas-container');
-    if (canvasContainer) {
-      canvasContainer.addEventListener('click', (e) => {
-        const rect = canvasContainer.getBoundingClientRect();
-        const clickX = e.clientX - rect.left;
-        const pct = Math.max(0, Math.min(1, clickX / rect.width));
-        if (this.audio) {
-          this.audio.currentTime = pct * this.duration;
-        }
-      });
-    }
   }
 
   async setupWebAudioAnalyser() {
@@ -168,13 +134,16 @@ class AudioTeaserPlayer {
       this.analyser.fftSize = 64;
       this.sourceNode.connect(this.analyser);
       this.analyser.connect(this.audioCtx.destination);
-    } catch (e) {
-      // Browsers may restrict createMediaElementSource if CORS or already connected; fallback handles visuals
-      console.log('Web Audio analyser setup notice:', e.message);
+    } catch (_) {
+      // Fallback animated waveform handles visualization when Web Audio is restricted
     }
   }
 
   async togglePlay() {
+    if (this.isLocked) {
+      this.openLockedCheckout();
+      return;
+    }
     if (this.isPlaying) {
       this.pause();
     } else {
@@ -185,16 +154,6 @@ class AudioTeaserPlayer {
   async play() {
     if (!this.audio) return;
 
-    if (this.isLocked) {
-      this.autoDirectToCheckout();
-      return;
-    }
-
-    const teaserWidget = document.getElementById('audioTeaserWidget');
-    if (teaserWidget) {
-      teaserWidget.classList.remove('teaser-attention-pulse');
-    }
-
     try {
       await this.setupWebAudioAnalyser();
       if (this.audioCtx && this.audioCtx.state === 'suspended') {
@@ -204,14 +163,12 @@ class AudioTeaserPlayer {
       this.isPlaying = true;
       this.updatePlayingUI(true);
       this.renderWaveform();
-    } catch (err) {
-      console.warn('Playback initiation note:', err);
-      // Attempt play directly
+    } catch (_) {
       this.audio.play().then(() => {
         this.isPlaying = true;
         this.updatePlayingUI(true);
         this.renderWaveform();
-      }).catch(e => console.error('Audio play error:', e));
+      }).catch(() => {});
     }
   }
 
@@ -228,51 +185,25 @@ class AudioTeaserPlayer {
   }
 
   updatePlayingUI(isPlaying) {
-    // 1. Teaser widget button
-    if (this.playBtnTeaser) {
-      if (isPlaying) {
-        this.playBtnTeaser.classList.add('playing');
-        this.playBtnTeaser.setAttribute('aria-label', 'Pause Teaser');
-        this.playBtnTeaser.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-          </svg>
-        `;
-      } else {
-        this.playBtnTeaser.classList.remove('playing');
-        this.playBtnTeaser.setAttribute('aria-label', 'Play Teaser');
-        this.playBtnTeaser.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
-        `;
-      }
-    }
+    if (!this.playBtn) return;
 
-    // 2. Floating Hero Play Pill
-    if (this.heroPlayPill) {
-      if (isPlaying) {
-        this.heroPlayPill.classList.add('playing');
-        this.heroPlayPill.setAttribute('aria-label', 'Pause ऐसी-ऐसी कहानियाँ Teaser');
-        if (this.heroPlayIcon) this.heroPlayIcon.textContent = '❚❚';
-        if (this.heroPlayActionText) this.heroPlayActionText.textContent = 'Listening now • ऐसी-ऐसी कहानियाँ';
-      } else {
-        this.heroPlayPill.classList.remove('playing');
-        this.heroPlayPill.setAttribute('aria-label', 'Play ऐसी-ऐसी कहानियाँ Audio Teaser');
-        if (this.heroPlayIcon) this.heroPlayIcon.textContent = '▶';
-        if (this.heroPlayActionText) this.heroPlayActionText.textContent = 'Tap karke suniye • 18s Preview';
-      }
+    this.playBtn.classList.toggle('playing', isPlaying);
+    this.playBtn.setAttribute('aria-label', isPlaying ? 'Pause Audio Preview' : 'Play 16s Audio Preview');
+
+    if (this.playIcon) {
+      this.playIcon.innerHTML = isPlaying
+        ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
     }
   }
 
   updateTimeAndProgress() {
-    const mins = Math.floor(this.currentTime / 60);
     const secs = Math.floor(this.currentTime % 60);
     if (this.timeCurrentEl) {
-      this.timeCurrentEl.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+      this.timeCurrentEl.textContent = `0:${secs < 10 ? '0' : ''}${secs} / 0:16`;
     }
 
-    const pct = Math.min((this.currentTime / this.duration) * 100, 100);
+    const pct = Math.min((this.currentTime / this.lockAt) * 100, 100);
     if (this.progressOverlay) {
       this.progressOverlay.style.width = `${pct}%`;
     }
@@ -284,9 +215,11 @@ class AudioTeaserPlayer {
     if (match && this.captionEl.textContent !== match.text) {
       this.captionEl.style.opacity = '0';
       setTimeout(() => {
-        this.captionEl.textContent = match.text;
-        this.captionEl.style.opacity = '1';
-      }, 150);
+        if (!this.isLocked) {
+          this.captionEl.textContent = match.text;
+          this.captionEl.style.opacity = '1';
+        }
+      }, 120);
     }
   }
 
@@ -300,62 +233,42 @@ class AudioTeaserPlayer {
     this.currentTime = this.lockAt;
     this.isPlaying = false;
     this.updatePlayingUI(false);
+
     if (this.animFrameId) {
       cancelAnimationFrame(this.animFrameId);
     }
     this.drawIdleWaveform();
 
-    // Lock indicator in UI
     if (this.timeCurrentEl) {
-      this.timeCurrentEl.textContent = '0:16';
+      this.timeCurrentEl.textContent = '0:16 / 0:16';
     }
     if (this.progressOverlay) {
-      this.progressOverlay.style.width = `${(this.lockAt / this.duration) * 100}%`;
-    }
-    if (this.heroPlayActionText) {
-      this.heroPlayActionText.textContent = '🔒 Preview Locked @ 0:16 • First 1 Day @ ₹1';
+      this.progressOverlay.style.width = '100%';
     }
     if (this.captionEl) {
-      this.captionEl.innerHTML = `<span style="color:#ef4444; font-weight:800;">🔒 PREVIEW LOCKED @ 0:16:</span> <em>Aage ka poora sach janne ke liye sirf ₹1 mein VIP Pass shuru karein.</em>`;
+      this.captionEl.innerHTML = `<span style="color:#fbbf24; font-weight:800;">🔒 Preview Locked:</span> <em>₹1 Trial mein poori kahani suniye...</em>`;
+      this.captionEl.style.opacity = '1';
     }
 
-    // Single biggest moment of intent: Auto-scroll to sticky footer & auto-open checkout if phone entered!
-    this.autoDirectToCheckout();
+    this.openLockedCheckout();
   }
 
-  handlePlaybackEnded() {
-    this.handlePreviewLock();
-  }
-
-  autoDirectToCheckout() {
-    const stickyBar = document.getElementById('stickyMobileBar');
-    const phoneInput = document.getElementById('mobileNumberInput');
-    const phoneGroup = document.getElementById('phoneInputGroup');
-
-    // 1. Auto-scroll to sticky conversion footer
-    if (stickyBar) {
-      stickyBar.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  openLockedCheckout() {
+    const ctaBtn = document.getElementById('heroCtaBtn');
+    const storyTitle = ctaBtn ? ctaBtn.getAttribute('data-story-title') : 'Bhabhi Ne Aakhir Aisa Kya Kiya?';
+    if (window.checkoutController) {
+      window.checkoutController.open(storyTitle);
     }
+  }
 
-    // 2. Check if phone number is already entered (10 digits)
-    const cleanDigits = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
-    if (cleanDigits.length === 10) {
-      setTimeout(() => {
-        if (window.checkoutController) {
-          window.checkoutController.open('1 Day FREE VIP Pass (Bhabhi Ne Aakhir Aisa Kya Kiya?)', cleanDigits);
-        }
-      }, 450);
+  drawBar(ctx, x, y, w, h) {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(x, y, w, h, 3);
     } else {
-      // Prompt user to enter phone number
-      if (phoneGroup) {
-        phoneGroup.classList.remove('shake-error');
-        void phoneGroup.offsetWidth;
-        phoneGroup.classList.add('shake-error');
-      }
-      setTimeout(() => {
-        if (phoneInput) phoneInput.focus();
-      }, 550);
+      ctx.rect(x, y, w, h);
     }
+    ctx.fill();
   }
 
   drawIdleWaveform() {
@@ -363,24 +276,20 @@ class AudioTeaserPlayer {
     const ctx = this.canvasCtx;
     const width = this.canvas.width;
     const height = this.canvas.height;
+    const barCount = 36;
+    const barWidth = Math.max(2, width / barCount - 3);
+    const midY = height / 2;
 
     ctx.clearRect(0, 0, width, height);
 
-    const barCount = 38;
-    const barWidth = width / barCount - 3;
-    const midY = height / 2;
-
     for (let i = 0; i < barCount; i++) {
-      const amp = Math.sin((i / barCount) * Math.PI) * 0.75 + 0.15;
-      const barHeight = Math.max(height * 0.15, height * amp * 0.7);
-
+      const amp = Math.sin((i / barCount) * Math.PI) * 0.72 + 0.18;
+      const barHeight = Math.max(height * 0.2, height * amp * 0.72);
       const x = i * (barWidth + 3);
       const y = midY - barHeight / 2;
 
-      ctx.fillStyle = i < 14 ? 'rgba(225, 29, 72, 0.45)' : 'rgba(255, 255, 255, 0.18)';
-      ctx.beginPath();
-      ctx.roundRect(x, y, barWidth, barHeight, 3);
-      ctx.fill();
+      ctx.fillStyle = i < 12 ? 'rgba(225, 29, 72, 0.5)' : 'rgba(255, 255, 255, 0.2)';
+      this.drawBar(ctx, x, y, barWidth, barHeight);
     }
   }
 
@@ -394,50 +303,45 @@ class AudioTeaserPlayer {
 
     let dataArray = null;
     if (this.analyser) {
-      const bufferLength = this.analyser.frequencyBinCount;
-      dataArray = new Uint8Array(bufferLength);
+      dataArray = new Uint8Array(this.analyser.frequencyBinCount);
       this.analyser.getByteFrequencyData(dataArray);
     }
 
     ctx.clearRect(0, 0, width, height);
 
-    const barCount = 38;
-    const barWidth = width / barCount - 3;
+    const barCount = 36;
+    const barWidth = Math.max(2, width / barCount - 3);
 
     for (let i = 0; i < barCount; i++) {
-      let val = 40;
+      let val = 45;
       if (dataArray && dataArray.length > 0) {
         const dataIndex = Math.floor((i / barCount) * dataArray.length);
-        val = dataArray[dataIndex] || 40;
+        val = dataArray[dataIndex] || 45;
       } else {
-        val = (Math.sin(Date.now() * 0.008 + i * 0.4) * 0.5 + 0.5) * 160 + 30;
+        val = (Math.sin(Date.now() * 0.008 + i * 0.45) * 0.5 + 0.5) * 160 + 35;
       }
 
-      const normalized = Math.min(Math.max(val / 255, 0.15), 0.95);
+      const normalized = Math.min(Math.max(val / 255, 0.2), 0.95);
       const barHeight = height * normalized;
       const x = i * (barWidth + 3);
       const y = midY - barHeight / 2;
 
-      const isPast = (i / barCount) <= (this.currentTime / this.duration);
-      if (isPast) {
+      if (i / barCount <= this.currentTime / this.lockAt) {
         const grad = ctx.createLinearGradient(0, y, 0, y + barHeight);
         grad.addColorStop(0, '#ff4d6d');
         grad.addColorStop(1, '#fbbf24');
         ctx.fillStyle = grad;
       } else {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
       }
 
-      ctx.beginPath();
-      ctx.roundRect(x, y, barWidth, barHeight, 3);
-      ctx.fill();
+      this.drawBar(ctx, x, y, barWidth, barHeight);
     }
 
     this.animFrameId = requestAnimationFrame(() => this.renderWaveform());
   }
 }
 
-// Global initialization
 document.addEventListener('DOMContentLoaded', () => {
   window.audioTeaser = new AudioTeaserPlayer();
 });
